@@ -25,6 +25,8 @@
   function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
   ready(function () {
     document.querySelectorAll('[data-cta]').forEach(function (a) { a.textContent = CTA.t; a.setAttribute('href', CTA.h); });
+    var HDR = STATE === 'selecting' || STATE === 'running' ? { t: 'Register for next round', h: '#enquire' } : { t: 'Apply for Fellowship', h: STATE === 'open' && FORM_READY ? CTA.h : '#apply' };
+    document.querySelectorAll('[data-cta-hdr]').forEach(function (a) { a.textContent = HDR.t; a.setAttribute('href', HDR.h); });
     document.querySelectorAll('[data-cta-status]').forEach(function (p) { p.innerHTML = CTA.s; });
     document.querySelectorAll('[data-price]').forEach(function (p) { p.innerHTML = PRICE; });
     document.querySelectorAll('[data-price-line]').forEach(function (p) { p.innerHTML = qs.price === 'contact' ? 'Contact us for the price.' : 'The cost is ' + PRICE + '.'; });
