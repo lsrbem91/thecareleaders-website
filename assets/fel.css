@@ -315,3 +315,4 @@
 .o2-mini .k-apply{background:var(--px-orange)}.o2-mini .k-select{background:var(--px-teal)}.o2-mini .k-retreat{background:var(--navy)}
 
 .fx-film-sec{padding-bottom:0}.fx-film{margin:0 auto;max-width:1040px}.fx-film video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;background:#1d2340;box-shadow:0 14px 40px rgba(29,35,64,.14)}.fx-film figcaption{margin-top:12px;font-size:.95rem;color:#1d2340;opacity:.8}
+.fx-film-cohort{margin:8px 0 40px}
