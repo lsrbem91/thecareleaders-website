@@ -1,7 +1,7 @@
 /* The Care Leaders Fellowship page: date-aware buttons, timeline status, the "who can apply" check,
    the guided path, the month explorer, calendar dates and copying the application questions. */
 (function () {
-  var APPLY_URL = '#apply-form'; // the full application form link goes here once it is built
+  var APPLY_URL = 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=sBVnwOO490y9TozP3R1yfc4mK6su80dOqQtRSqSTfRVUNEtET0dXRzQ4QjgwN0RUTDFXTzE2NzdHMyQlQCN0PWcu';
   var OPEN = '2026-12-07', CLOSE = '2027-01-31';
   var qs = {}; try { qs = Object.fromEntries(new URLSearchParams(location.search)); } catch (e) {}
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

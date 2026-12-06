@@ -73,9 +73,13 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
         .then(function (res) {
           if (!res.ok) throw new Error(res.j && res.j.message);
+          var itm = data.get('item') || '', fs = document.documentElement.dataset.felState || 'open';
           f.reset(); f.hidden = true;
           var done = f.parentNode.querySelector('[data-done]'), line = done.querySelector('[data-done-line]');
-          if (line && DONE[t]) line.innerHTML = DONE[t] + ' We reply within 3 working days.';
+          if (line && itm === 'The Care Leaders Fellowship' && (fs === 'before' || fs === 'open')) {
+            line.innerHTML = 'We&#8217;ve emailed you the link to the full application. Check your inbox, and your junk folder if it isn&#8217;t there in a few minutes.';
+            if (line.nextElementSibling) line.nextElementSibling.textContent = 'Any questions, reply to that email and Anton will get back to you within 3 working days.';
+          } else if (line && DONE[t]) line.innerHTML = DONE[t] + ' We reply within 3 working days.';
           done.hidden = false; done.focus();
         })
         .catch(function () {
