@@ -1,0 +1,12 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+CNAME
+docs
+tools
+# Over Cloudflare's 25 MB file limit. Still in the repository and on the live site.
+assets/video/fellowship-cohort-film.mp4
+assets/video/fellowship-film.mp4

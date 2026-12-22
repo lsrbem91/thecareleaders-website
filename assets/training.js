@@ -1,5 +1,7 @@
-/* Training finder for commissioners: filter by who it is for, what needs to change, format and a search;
-   list or card view; a shortlist that becomes one enquiry email. Everything shows without JavaScript. */
+/* Training finder for commissioners: filter by who it is for (chips) and what needs to change;
+   a shortlist that becomes one enquiry email. Everything shows without JavaScript.
+   Redesigned 10 Dec 2026 (Training finder, option B): format, search and the list/cards switch are gone,
+   because every course runs the same two ways and there are 18 of them. */
 document.addEventListener('DOMContentLoaded', function () {
   var bar = document.querySelector('[data-tk]');
   if (!bar) return;
@@ -10,8 +12,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var reset = bar.querySelector('[data-tk-reset]');
   var empty = document.querySelector('[data-tk-empty]');
   var fields = Array.prototype.slice.call(bar.querySelectorAll('[data-k]'));
-  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tk-tile'));
-  var state = { for: '', need: '', fmt: '', q: '' };
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tk-tile, .tk-chip'));
+  var state = { for: '', need: '' };
 
   function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -23,15 +25,13 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) {}
 
   function apply(updateUrl) {
-    var shown = 0, words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
     items.forEach(function (it) {
-      var text = it.getAttribute('data-text') || '';
-      var ok = has(it, 'for', state.for) && has(it, 'need', state.need) && has(it, 'fmt', state.fmt) &&
-        words.every(function (w) { return text.indexOf(w) > -1; });
+      var ok = has(it, 'for', state.for) && has(it, 'need', state.need);
       it.hidden = !ok; if (ok) shown++;
     });
     groups.forEach(function (g) { g.hidden = !g.querySelector('.tk-i:not([hidden])'); });
-    var any = state.for || state.need || state.fmt || state.q;
+    var any = state.for || state.need;
     count.textContent = any ? (shown === 1 ? 'Showing 1 course' : 'Showing ' + shown + ' courses') : 'All ' + items.length + ' courses';
     reset.hidden = !any;
     if (empty) empty.hidden = shown > 0;
@@ -50,25 +50,15 @@ document.addEventListener('DOMContentLoaded', function () {
   fields.forEach(function (f) {
     f.addEventListener(f.tagName === 'INPUT' ? 'input' : 'change', function () { state[f.getAttribute('data-k')] = f.value.trim(); apply(true); });
   });
-  reset.addEventListener('click', function () { state = { for: '', need: '', fmt: '', q: '' }; apply(true); });
+  reset.addEventListener('click', function () { state = { for: '', need: '' }; apply(true); });
   tiles.forEach(function (t) {
     t.addEventListener('click', function (e) {
       e.preventDefault();
       var who = t.getAttribute('data-who');
-      state.for = state.for === who ? '' : who;
+      state.for = who && state.for === who ? '' : who;
       apply(true);
-      bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
-
-  /* list or cards */
-  var views = Array.prototype.slice.call(bar.querySelectorAll('[data-view]'));
-  function setView(v) {
-    list.classList.toggle('rows', v === 'rows'); list.classList.toggle('cards', v === 'cards');
-    views.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false'); });
-  }
-  views.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); store('tk-view', b.getAttribute('data-view')); }); });
-  setView(load('tk-view') === 'cards' ? 'cards' : 'rows');
 
   /* shortlist */
   var tray = document.querySelector('[data-tk-tray]');
@@ -81,7 +71,12 @@ document.addEventListener('DOMContentLoaded', function () {
   /* the shortlist is shared with course pages; keep slugs we know, and titles saved by course pages */
   short = short.filter(function (s) { return bySlug[s]; });
   function draw() {
-    items.forEach(function (it) { it.querySelector('[data-add]').setAttribute('aria-pressed', short.indexOf(it.getAttribute('data-slug')) > -1 ? 'true' : 'false'); });
+    items.forEach(function (it) {
+      var b = it.querySelector('[data-add]'), on = short.indexOf(it.getAttribute('data-slug')) > -1;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + it.getAttribute('data-title') + (on ? ' from your shortlist' : ' to your shortlist'));
+      b.title = on ? 'On your shortlist' : 'Add to shortlist';
+    });
     tray.hidden = short.length === 0 || (sl && sl.open);
     document.body.classList.toggle('tk-has-tray', short.length > 0);
     if (sc) sc.textContent = short.length;

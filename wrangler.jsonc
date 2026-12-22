@@ -1,0 +1,14 @@
+{
+  // The Care Leaders website: plain HTML files served by Cloudflare.
+  // Pushing a branch builds a preview of that branch only. It does not touch the live site.
+  "name": "thecareleaders-website",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "previews": {}
+}
