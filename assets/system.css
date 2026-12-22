@@ -1172,3 +1172,7 @@ main .cc-img.cover img[src$="a-employment.jpg"]{mix-blend-mode:multiply}
 main.wcp .offer-card{background:#fff!important;border:1px solid rgb(14 37 69/.1)!important;box-shadow:var(--shadow)!important;padding:22px!important;border-radius:var(--radius)!important}
 main.wcp .offer-card .tile-icon{align-self:flex-start}
 main.wcp .wcp-sec-logo{display:block;height:56px;width:auto;margin-bottom:10px}
+
+/* Fellowship, Luke's December 2026 page: portraits keep their full height, and the brochure heading is ink on the sand band */
+main .ff-grid .wc-img{aspect-ratio:4/5!important}
+main .band--light.dl-brochure h2.h2{color:var(--ink)!important}

@@ -7,8 +7,8 @@ var DONE = {
   'Consultancy': 'Luke or one of our consultants will be in touch to suggest a first conversation about your service.',
   'Fostering, with Why Care': 'We&#8217;ll be in touch to suggest a first conversation with the Why Care team.',
   'A programme': 'We&#8217;ll send you the programme details and suggest a short call.',
-  'Training for my team': 'We&#8217;ll check Luke&#8217;s diary for your date and email you his availability, the fee and what&#8217;s included.',
-  'A keynote or conference workshop': 'We&#8217;ll check Luke&#8217;s diary for your date and email you his availability, the fee and the talk we&#8217;d recommend for your audience.',
+  'Training for my team': 'We&#8217;ve emailed you the fees. If Luke is free on your date, the email also has the link to book.',
+  'A keynote or conference workshop': 'We&#8217;ve emailed you the fees. If Luke is free on your date, the email also has the link to book.',
   'Something else': 'We&#8217;ll read your message and get back to you.',
   'Being a podcast guest': 'We&#8217;ll read your answers and get in touch about next steps for The Lived Experience Lounge.'
 };
@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var ev = t === KEYNOTE || t === TRAINING;
       show('keynote', ev);
       var ses = f.querySelector('[name=session]'); if (ses) { var sl = ses.closest('label'); sl.hidden = t !== KEYNOTE; ses.disabled = t !== KEYNOTE; }
+      var role = f.querySelector('[name=role]'); if (role) { role.closest('label').hidden = ev; role.disabled = ev; }
+      if (msg) { msg.required = !ev; }
       var leg = f.querySelector('[data-sec=keynote] legend'); if (leg) leg.textContent = t === TRAINING ? 'About your training' : 'About your event';
       var tod = f.querySelector('[name=time_of_day]');
       if (tod) {
@@ -35,14 +37,15 @@ document.addEventListener('DOMContentLoaded', function () {
         else { tl.hidden = false; hint.hidden = true; }
       }
       show('fellowship', it === 'The Care Leaders Fellowship');
-      itemLabel.textContent = t === KEYNOTE ? 'Which talk are you interested in?' : t === TRAINING ? 'Which course?' : 'Which one?';
+      itemLabel.textContent = t === KEYNOTE ? 'Which talk are you interested in? (optional)' : t === TRAINING ? 'Which course? (optional)' : 'Which one?';
       if (t === 'Being a podcast guest') return;
-      msgLabel.textContent = t === KEYNOTE ? 'Tell us about your event and what you want people to leave with' : t === TRAINING ? 'Tell us about your team and what you want them to leave with' : 'Tell us what you need';
+      msgLabel.textContent = t === KEYNOTE ? 'Anything else we should know? (optional)' : t === TRAINING ? 'Anything else we should know? (optional)' : 'Tell us what you need';
     }
     function fillItems(keep) {
       var list = ENQ_OPTIONS[topic.value] || [];
       item.innerHTML = '<option value="">Choose one</option>' + list.map(function (o) { return '<option>' + o.replace(/</g, '&lt;') + '</option>'; }).join('');
-      itemWrap.hidden = !list.length; item.required = !!list.length; item.disabled = !list.length;
+      var ev0 = topic.value === KEYNOTE || topic.value === TRAINING;
+      itemWrap.hidden = !list.length; item.required = !!list.length && !ev0; item.disabled = !list.length;
       if (keep) { var k = keep.toLowerCase(), hit = list.filter(function (o) { return o.toLowerCase() === k || o.toLowerCase().indexOf(k + ':') === 0; })[0]; if (hit) item.value = hit; }
       sync();
     }
@@ -73,9 +76,13 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
         .then(function (res) {
           if (!res.ok) throw new Error(res.j && res.j.message);
+          var itm = data.get('item') || '', fs = document.documentElement.dataset.felState || 'open';
           f.reset(); f.hidden = true;
           var done = f.parentNode.querySelector('[data-done]'), line = done.querySelector('[data-done-line]');
-          if (line && DONE[t]) line.innerHTML = DONE[t] + ' We reply within 3 working days.';
+          if (line && itm === 'The Care Leaders Fellowship' && (fs === 'before' || fs === 'open')) {
+            line.innerHTML = 'We&#8217;ve emailed you the link to the full application. Check your inbox, and your junk folder if it isn&#8217;t there in a few minutes.';
+            if (line.nextElementSibling) line.nextElementSibling.textContent = 'Any questions, reply to that email and Anton will get back to you within 3 working days.';
+          } else if (line && DONE[t]) line.innerHTML = DONE[t] + ' We reply within 3 working days.';
           done.hidden = false; done.focus();
         })
         .catch(function () {
