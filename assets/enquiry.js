@@ -33,8 +33,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (tod) {
         var tl = tod.closest('label'), hint = f.querySelector('[data-tr-hint]');
         if (!hint) { hint = document.createElement('p'); hint.setAttribute('data-tr-hint', ''); hint.className = 'enq-hint'; hint.style.cssText = 'margin:0 0 14px;font-size:15px;line-height:1.5'; hint.textContent = 'Face to face, every course runs for 6 hours, usually 10am to 4pm. Online, it is a 2-hour live session. Up to 60 people.'; tl.parentNode.parentNode.insertBefore(hint, tl.parentNode.nextSibling); }
-        if (t === TRAINING) { tl.hidden = true; tod.value = 'Full day'; hint.hidden = false; }
-        else { tl.hidden = false; hint.hidden = true; }
+        /* Training: face to face is always a full day, so the question is hidden. Online runs for 2 hours,
+           so we ask for morning or afternoon and don't offer a full day. */
+        var fmt = f.querySelector('[name=format]'), online = t === TRAINING && fmt && fmt.value === 'Online';
+        var full = Array.prototype.filter.call(tod.options, function (o) { return o.text === 'Full day'; })[0];
+        if (full) { full.hidden = online; full.disabled = online; }
+        tl.firstChild.nodeValue = online ? 'Morning or afternoon?' : 'Morning, afternoon or full day?';
+        if (t === TRAINING && !online) { tl.hidden = true; tod.value = 'Full day'; tod.dataset.auto = '1'; }
+        else { tl.hidden = false; if (tod.dataset.auto || (online && tod.value === 'Full day')) { tod.value = ''; delete tod.dataset.auto; } }
+        hint.hidden = t !== TRAINING;
       }
       show('fellowship', it === 'The Care Leaders Fellowship');
       itemLabel.textContent = t === KEYNOTE ? 'Which talk are you interested in? (optional)' : t === TRAINING ? 'Which course? (optional)' : 'Which one?';
@@ -51,6 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     topic.addEventListener('change', function () { fillItems(''); });
     item.addEventListener('change', sync);
+    var fmtSel = f.querySelector('[name=format]'); if (fmtSel) fmtSel.addEventListener('change', sync);
     if (qs.topic === 'keynote') topic.value = KEYNOTE;
     if (qs.topic === 'training' || f.getAttribute('data-topic') === 'training') topic.value = TRAINING;
     if (qs.topic === 'programme') topic.value = 'A programme';
